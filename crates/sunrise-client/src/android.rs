@@ -181,11 +181,17 @@ pub fn system_language() -> Option<String> {
         let language = env
             .call_method(&locale, "getLanguage", "()Ljava/lang/String;", &[])?
             .l()?;
-        let language = env.get_string(&language.into())?.to_string_lossy().into_owned();
+        let language = env
+            .get_string(&language.into())?
+            .to_string_lossy()
+            .into_owned();
         let country = env
             .call_method(&locale, "getCountry", "()Ljava/lang/String;", &[])?
             .l()?;
-        let country = env.get_string(&country.into())?.to_string_lossy().into_owned();
+        let country = env
+            .get_string(&country.into())?
+            .to_string_lossy()
+            .into_owned();
         Ok(if language == "zh" {
             if country.eq_ignore_ascii_case("TW")
                 || country.eq_ignore_ascii_case("HK")

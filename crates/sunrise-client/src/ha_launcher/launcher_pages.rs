@@ -1441,9 +1441,15 @@ impl Launcher {
                     card_y + 18.0,
                     my3_text(),
                     if installed {
-                        &crate::lang::get_or("starling.launcher.home.ready_to_play", "Ready to play")
+                        &crate::lang::get_or(
+                            "starling.launcher.home.ready_to_play",
+                            "Ready to play",
+                        )
                     } else if compact {
-                        &crate::lang::get_or("starling.launcher.home.java_worlds", "Your Java worlds")
+                        &crate::lang::get_or(
+                            "starling.launcher.home.java_worlds",
+                            "Your Java worlds",
+                        )
                     } else {
                         &crate::lang::get_or(
                             "starling.launcher.home.java_worlds_android",

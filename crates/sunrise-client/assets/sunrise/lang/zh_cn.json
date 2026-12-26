@@ -501,7 +501,7 @@
   "sunrise.mods.warning.discouraged": "不建议使用 %s 加载 %s（版本 %s）。%s",
   "sunrise.mods.warning.discouraged_missing": "不建议在缺少 %s 的情况下加载 %s。%s",
   "sunrise.mods.warning.override_discouraged": "已应用覆盖：%s 的清单规则将改为警告，而不是拒绝。%s",
-  "sunrise.mods.warning.override_dropped": "已应用覆盖：%s 不再强制其清单规则。%s",
+  "sunrise.mods.warning.override_dropped": "已应用覆盖：%s 不再对 %s 强制其清单规则。%s",
   "sunrise.no_resources.looked_in": "在 %s 中未找到已准备的游戏文件",
   "sunrise.no_resources.prepare": "使用 sunrise-prepare --prepare 准备文件，或通过 --resources <文件夹> 指定资源目录。",
   "sunrise.no_resources.quit": "退出",
