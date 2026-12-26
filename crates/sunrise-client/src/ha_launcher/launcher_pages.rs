@@ -1281,7 +1281,7 @@ impl Launcher {
                 17.0,
                 fg,
             );
-            let label = ui.fit_text(Face::Medium, 13.5, page.name(), nw - 42.0);
+            let label = ui.fit_text(Face::Medium, 13.5, &page.name(), nw - 42.0);
             ui.text(
                 Face::Medium,
                 13.5,
@@ -1319,10 +1319,12 @@ impl Launcher {
             } else {
                 format!("Installing {}", self.catalog.downloading_title)
             };
-            let sub_left = format!(
-                "Minecraft 26.3 • {} • Profile {}",
-                source_id.label(),
-                self.catalog.config.profile + 1
+            let sub_left = crate::lang::tr(
+                "starling.launcher.download_subtitle",
+                &[
+                    &source_id.label() as &dyn std::fmt::Display,
+                    &(self.catalog.config.profile + 1),
+                ],
             );
             let sub_right = format!("{done_mib:.1} / {total_mib:.1} MiB ({:.0}%)", frac * 100.0);
             let stage = self.catalog.progress_stage();
@@ -1387,9 +1389,9 @@ impl Launcher {
                     };
                 let paused = self.install_paused.load(Ordering::Relaxed);
                 self.install_transfer.observe(done_mib, paused);
-                let sub_left = format!(
-                    "Minecraft 26.3 • Profile {}",
-                    self.catalog.config.profile + 1
+                let sub_left = crate::lang::tr(
+                    "starling.launcher.profile_subtitle",
+                    &[&(self.catalog.config.profile + 1)],
                 );
                 let sub_right = format!(
                     "{done_mib:.1} / {total_mib:.1} MiB ({:.0}%)",
@@ -1439,11 +1441,14 @@ impl Launcher {
                     card_y + 18.0,
                     my3_text(),
                     if installed {
-                        "Ready to play"
+                        crate::lang::get_or("starling.launcher.home.ready_to_play", "Ready to play")
                     } else if compact {
-                        "Your Java worlds"
+                        crate::lang::get_or("starling.launcher.home.java_worlds", "Your Java worlds")
                     } else {
-                        "Your Java worlds, on Android"
+                        crate::lang::get_or(
+                            "starling.launcher.home.java_worlds_android",
+                            "Your Java worlds, on Android",
+                        )
                     },
                 );
                 ui.text(
@@ -1452,10 +1457,12 @@ impl Launcher {
                     content_x + 22.0,
                     card_y + 52.0,
                     my3_muted(),
-                    &format!(
-                        "Minecraft 26.3 • Profile {} • {}",
-                        self.catalog.config.profile + 1,
-                        self.catalog.config.renderer.label()
+                    &crate::lang::tr(
+                        "starling.launcher.home.subtitle",
+                        &[
+                            &(self.catalog.config.profile + 1),
+                            &self.catalog.config.renderer.label() as &dyn std::fmt::Display,
+                        ],
                     ),
                 );
 
@@ -1479,9 +1486,15 @@ impl Launcher {
                         [content_x + 12.0, btn_y + 4.0, play_w - 24.0, 26.0],
                         my3_text(),
                         if installed {
-                            "Starting Starling…"
+                            crate::lang::get_or(
+                                "starling.launcher.home.starting",
+                                "Starting Starling…",
+                            )
                         } else {
-                            "Opening setup…"
+                            crate::lang::get_or(
+                                "starling.launcher.home.opening_setup",
+                                "Opening setup…",
+                            )
                         },
                     );
                 } else {
@@ -1490,11 +1503,14 @@ impl Launcher {
                         &mut self.targets,
                         [content_x, btn_y, play_w, 46.0],
                         if self.error.is_some() {
-                            "Try again"
+                            crate::lang::get_or("starling.launcher.home.try_again", "Try again")
                         } else if installed {
-                            "Play Minecraft 26.3"
+                            crate::lang::get_or(
+                                "starling.launcher.home.play_minecraft",
+                                "Play Minecraft 26.3",
+                            )
                         } else {
-                            "Set up Starling"
+                            crate::lang::get_or("starling.launcher.home.setup", "Set up Starling")
                         },
                         Action::Play,
                         true,
@@ -1505,7 +1521,10 @@ impl Launcher {
                         &mut ui,
                         &mut self.targets,
                         [content_x + play_w + 12.0, btn_y, 134.0, 46.0],
-                        &format!("Profile {} v", self.catalog.config.profile + 1),
+                        &crate::lang::tr(
+                            "starling.launcher.home.profile",
+                            &[&(self.catalog.config.profile + 1)],
+                        ),
                         Action::Profile,
                         false,
                     );
@@ -1531,11 +1550,11 @@ impl Launcher {
                 header_y,
                 my3_text(),
                 if page == Page::Mods {
-                    "Mods"
+                    crate::lang::get_or("starling.launcher.nav.mods", "Mods")
                 } else if page == Page::Shaders {
-                    "Shader Packs"
+                    crate::lang::get_or("starling.launcher.nav.shaders", "Shader Packs")
                 } else {
-                    "Resource Packs"
+                    crate::lang::get_or("starling.launcher.nav.packs", "Resource Packs")
                 },
             );
             // Starling: only shader packs have two sources; the Mods page lists the registry alone.
@@ -1570,9 +1589,12 @@ impl Launcher {
             let search_btn_w = 98.0;
             let field_w = (content_w - search_btn_w - 8.0).max(120.0);
             let search_hint = if page == Page::Mods {
-                "Search mods or paste .smod HTTPS link..."
+                crate::lang::get_or(
+                    "starling.launcher.search_mods",
+                    "Search mods or paste .smod HTTPS link...",
+                )
             } else {
-                "Search catalog..."
+                crate::lang::get_or("starling.launcher.search_catalog", "Search catalog...")
             };
             let search_rect = ui.text_field(
                 content_x,
@@ -1755,7 +1777,10 @@ impl Launcher {
                     content_x + 64.0,
                     y + 45.0,
                     my3_accent(),
-                    "Sunrise Built-in • Tap for versions, Modrinth info & screenshots",
+                    &crate::lang::get_or(
+                        "starling.launcher.builtin_badge",
+                        "Sunrise Built-in • Tap for versions, Modrinth info & screenshots",
+                    ),
                 );
                 if let Some(c) = ui.clip_rect(card_rect) {
                     self.targets.push((c, Action::OpenBundledProject(id)));
@@ -1764,7 +1789,11 @@ impl Launcher {
                     &mut ui,
                     &mut self.targets,
                     btn_rect,
-                    if enabled { "Installed" } else { "Install" },
+                    if enabled {
+                        crate::lang::get_or("starling.launcher.installed", "Installed")
+                    } else {
+                        crate::lang::get_or("starling.launcher.install", "Install")
+                    },
                     Action::ToggleBundled(id),
                     !enabled,
                 );
@@ -1966,7 +1995,7 @@ impl Launcher {
                     &mut ui,
                     &mut self.targets,
                     [w - 218.0, h - 38.0, 92.0, 28.0],
-                    "Discord",
+                    &crate::lang::get_or("starling.launcher.discord", "Discord"),
                     Action::Discord,
                     false,
                 );
@@ -1974,7 +2003,7 @@ impl Launcher {
                     &mut ui,
                     &mut self.targets,
                     [w - 118.0, h - 38.0, 92.0, 28.0],
-                    "GitHub",
+                    &crate::lang::get_or("starling.launcher.github", "GitHub"),
                     Action::Repository,
                     false,
                 );

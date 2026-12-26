@@ -68,11 +68,20 @@ pub enum RendererMode {
     VulkanCompatibility,
 }
 impl RendererMode {
-    pub fn label(self) -> &'static str {
+    pub fn label(self) -> String {
         match self {
-            Self::Vulkan => "Vulkan / GPU batching",
-            Self::OpenGl => "OpenGL ES / experimental",
-            Self::VulkanCompatibility => "Vulkan / compatibility",
+            Self::Vulkan => sunrise_game_data::lang::get_or(
+                "starling.launcher.renderer.vulkan_batching",
+                "Vulkan / GPU batching",
+            ),
+            Self::OpenGl => sunrise_game_data::lang::get_or(
+                "starling.launcher.renderer.opengl_experimental",
+                "OpenGL ES / experimental",
+            ),
+            Self::VulkanCompatibility => sunrise_game_data::lang::get_or(
+                "starling.launcher.renderer.vulkan_compatibility",
+                "Vulkan / compatibility",
+            ),
         }
     }
 }
@@ -444,8 +453,17 @@ impl Page {
         Self::Settings,
         Self::Skins,
     ];
-    pub fn name(self) -> &'static str {
-        match self {
+    pub fn name(self) -> String {
+        let key = match self {
+            Self::Play => "starling.launcher.nav.play",
+            Self::Mods => "starling.launcher.nav.mods",
+            Self::Packs => "starling.launcher.nav.packs",
+            Self::Shaders => "starling.launcher.nav.shaders",
+            Self::Installed => "starling.launcher.nav.installed",
+            Self::Settings => "starling.launcher.nav.settings",
+            Self::Skins => "starling.launcher.nav.skins",
+        };
+        let fallback = match self {
             Self::Play => "Play",
             Self::Mods => "Mods",
             Self::Packs => "Resource Pack",
@@ -453,7 +471,8 @@ impl Page {
             Self::Installed => "Installed",
             Self::Settings => "Settings",
             Self::Skins => "Skins",
-        }
+        };
+        sunrise_game_data::lang::get_or(key, fallback)
     }
     pub fn is_catalog(self) -> bool {
         matches!(self, Self::Packs | Self::Mods | Self::Shaders)
@@ -1751,15 +1770,20 @@ impl Catalog {
             && items.is_empty()
             && self.config.shader_source == crate::ha_launcher::shader_catalog::Origin::Sunrise
         {
-            "No Sunrise shader packs match this search. Try another query or import a .sshader."
-                .into()
+            sunrise_game_data::lang::get_or(
+                "starling.launcher.no_sunrise_shaders",
+                "No Sunrise shader packs match this search. Try another query or import a .sshader.",
+            )
         } else if self.page == Page::Mods {
-            format!(
-                "{} mods available - select Install to download",
-                items.len()
+            sunrise_game_data::lang::tr(
+                "starling.launcher.mods_available",
+                &[&items.len() as &dyn std::fmt::Display],
             )
         } else {
-            format!("{} results - select Install to download", items.len())
+            sunrise_game_data::lang::tr(
+                "starling.launcher.results_available",
+                &[&items.len() as &dyn std::fmt::Display],
+            )
         };
         self.results = items;
     }

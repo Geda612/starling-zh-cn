@@ -147,6 +147,21 @@ impl Launcher {
             catalog.status = "Starling closed in the graphics driver last time. Using OpenGL ES; you can change Rendering mode in Settings.".into();
         }
         crate::ha_launcher::configure_input_mode(catalog.config.input_host);
+        let game_settings = catalog.game_settings(&home);
+        let launcher_language = if game_settings.language.is_empty()
+            || game_settings.language == "en_us"
+        {
+            crate::android::system_language()
+                .filter(|language| language == "zh_cn" || language == "zh_tw")
+                .unwrap_or_else(|| game_settings.language.clone())
+        } else {
+            game_settings.language.clone()
+        };
+        sunrise_game_data::lang::install_crate_files(sunrise_hooks::lang::engine::all());
+        sunrise_game_data::lang::set(sunrise_game_data::lang::Language::load(
+            &[],
+            &launcher_language,
+        ));
         crate::ha_launcher::client::ui_theme::set_ui_scale_percent(catalog.config.ui_scale_percent);
         crate::ha_launcher::client::ui_theme::motion::set_launcher_animations_disabled(
             catalog.config.disable_launcher_animations,
