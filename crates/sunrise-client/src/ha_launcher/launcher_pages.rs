@@ -1434,28 +1434,23 @@ impl Launcher {
                 ui.rounded(content_x, card_y, content_w, card_h, 20.0, my3_surface());
                 ui.border(content_x, card_y, content_w, card_h, 20.0, my3_border());
 
+                let home_title = if installed {
+                    crate::lang::get_or("starling.launcher.home.ready_to_play", "Ready to play")
+                } else if compact {
+                    crate::lang::get_or("starling.launcher.home.java_worlds", "Your Java worlds")
+                } else {
+                    crate::lang::get_or(
+                        "starling.launcher.home.java_worlds_android",
+                        "Your Java worlds, on Android",
+                    )
+                };
                 ui.text(
                     Face::SemiBold,
                     23.0,
                     content_x + 22.0,
                     card_y + 18.0,
                     my3_text(),
-                    if installed {
-                        &crate::lang::get_or(
-                            "starling.launcher.home.ready_to_play",
-                            "Ready to play",
-                        )
-                    } else if compact {
-                        &crate::lang::get_or(
-                            "starling.launcher.home.java_worlds",
-                            "Your Java worlds",
-                        )
-                    } else {
-                        &crate::lang::get_or(
-                            "starling.launcher.home.java_worlds_android",
-                            "Your Java worlds, on Android",
-                        )
-                    },
+                    &home_title,
                 );
                 ui.text(
                     Face::Regular,
@@ -1486,38 +1481,37 @@ impl Launcher {
                     let sw = (bar_w * 0.36).clamp(24.0, bar_w);
                     let sx = bar_x + (bar_w - sw) * self.anim.shimmer_phase.clamp(0.0, 1.0);
                     ui.rounded(sx, bar_y, sw, 5.0, 2.5, my3_accent());
+                    let starting_label = if installed {
+                        crate::lang::get_or("starling.launcher.home.starting", "Starting Starling…")
+                    } else {
+                        crate::lang::get_or(
+                            "starling.launcher.home.opening_setup",
+                            "Opening setup…",
+                        )
+                    };
                     ui.centered_fit(
                         Face::SemiBold,
                         15.0,
                         [content_x + 12.0, btn_y + 4.0, play_w - 24.0, 26.0],
                         my3_text(),
-                        if installed {
-                            &crate::lang::get_or(
-                                "starling.launcher.home.starting",
-                                "Starting Starling…",
-                            )
-                        } else {
-                            &crate::lang::get_or(
-                                "starling.launcher.home.opening_setup",
-                                "Opening setup…",
-                            )
-                        },
+                        &starting_label,
                     );
                 } else {
+                    let play_label = if self.error.is_some() {
+                        crate::lang::get_or("starling.launcher.home.try_again", "Try again")
+                    } else if installed {
+                        crate::lang::get_or(
+                            "starling.launcher.home.play_minecraft",
+                            "Play Minecraft 26.3",
+                        )
+                    } else {
+                        crate::lang::get_or("starling.launcher.home.setup", "Set up Starling")
+                    };
                     button(
                         &mut ui,
                         &mut self.targets,
                         [content_x, btn_y, play_w, 46.0],
-                        if self.error.is_some() {
-                            &crate::lang::get_or("starling.launcher.home.try_again", "Try again")
-                        } else if installed {
-                            &crate::lang::get_or(
-                                "starling.launcher.home.play_minecraft",
-                                "Play Minecraft 26.3",
-                            )
-                        } else {
-                            &crate::lang::get_or("starling.launcher.home.setup", "Set up Starling")
-                        },
+                        &play_label,
                         Action::Play,
                         true,
                     );
@@ -1549,19 +1543,20 @@ impl Launcher {
             self.catalog.scroll = self.catalog.scroll.min(self.wardrobe.view[2]);
         } else if page.is_catalog() {
             let header_y = 62.0 + slide_y;
+            let catalog_title = if page == Page::Mods {
+                crate::lang::get_or("starling.launcher.nav.mods", "Mods")
+            } else if page == Page::Shaders {
+                crate::lang::get_or("starling.launcher.nav.shaders", "Shader Packs")
+            } else {
+                crate::lang::get_or("starling.launcher.nav.packs", "Resource Packs")
+            };
             ui.text(
                 Face::SemiBold,
                 19.0,
                 content_x,
                 header_y,
                 my3_text(),
-                if page == Page::Mods {
-                    &crate::lang::get_or("starling.launcher.nav.mods", "Mods")
-                } else if page == Page::Shaders {
-                    &crate::lang::get_or("starling.launcher.nav.shaders", "Shader Packs")
-                } else {
-                    &crate::lang::get_or("starling.launcher.nav.packs", "Resource Packs")
-                },
+                &catalog_title,
             );
             // Starling: only shader packs have two sources; the Mods page lists the registry alone.
             if page == Page::Shaders {
@@ -1791,15 +1786,16 @@ impl Launcher {
                 if let Some(c) = ui.clip_rect(card_rect) {
                     self.targets.push((c, Action::OpenBundledProject(id)));
                 }
+                let install_label = if enabled {
+                    crate::lang::get_or("starling.launcher.installed", "Installed")
+                } else {
+                    crate::lang::get_or("starling.launcher.install", "Install")
+                };
                 button(
                     &mut ui,
                     &mut self.targets,
                     btn_rect,
-                    if enabled {
-                        &crate::lang::get_or("starling.launcher.installed", "Installed")
-                    } else {
-                        &crate::lang::get_or("starling.launcher.install", "Install")
-                    },
+                    &install_label,
                     Action::ToggleBundled(id),
                     !enabled,
                 );
@@ -4018,12 +4014,13 @@ impl Launcher {
                     _ => "Fancy ›",
                 };
                 let game_anim_off = c.disable_game_animations || touch_cfg.disable_game_animations;
+                let renderer_header = c.renderer.label();
 
                 let mut rows = vec![
                     (
                         "DISPLAY, RESOLUTION & RENDERER PIPELINE",
                         "Hardware GPU backend, 3D resolution scale & display geometry",
-                        SettingControl::SectionHeader(&c.renderer.label(), Icon::Monitor),
+                        SettingControl::SectionHeader(&renderer_header, Icon::Monitor),
                     ),
                     (
                         "Rendering backend (Vulkan / GLES)",
